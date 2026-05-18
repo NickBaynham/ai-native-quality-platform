@@ -106,10 +106,15 @@ Starts in Phase 0, parallel to setup. Must produce labels before scoring code is
 
 ## Phase 1: Ingest, Score, Cite
 
-Target: 4–5 weeks.
+Target: 6–7 weeks.
+
+End-of-phase demo: an SDET uploads a PDF, sees a table of requirements with score chips and cited spans, opens one to view the explanation, and files a dispute. The demo includes a minimal UI surface — Phase 1 is not API-only.
 
 ### Foundation
-- [ ] Workspace, collection, document, chunk, and artifact tables with `workspace_id` on every tenant-owned row. (M)
+- [ ] LLM client wired to the Anthropic SDK with prompt caching enabled. Per parent CLAUDE.md and the `claude-api` skill. (S)
+- [ ] Database migration tooling (Alembic recommended). All schema changes from this point forward go through migrations. (S)
+- [ ] Secrets management — `.env.example` checked in plus an actual loader (env vars locally, AWS Secrets Manager or 1Password for deployed envs). (S)
+- [ ] Workspace, collection, document, chunk, artifact, Score, ScoreExplanation, and Dispute tables with `workspace_id` on every tenant-owned row. (M)
 - [ ] Object storage (S3/MinIO) for raw uploaded files with signed URLs. (S)
 - [ ] Background job queue (Celery, RQ, Dramatiq, or Arq — pick one; keep boring). (S)
 
@@ -131,8 +136,26 @@ Target: 4–5 weeks.
 - [ ] Apply confidence UI policy bands ≥0.75 / 0.60–0.74 / <0.60 / <0.40. (S)
 - [ ] Cache prompt embeddings by hash (24h TTL). (S)
 
+### Minimal UI
+- [ ] Table-of-requirements view with score chip per row. (M)
+- [ ] Citation popover showing source document, chunk, and span text. (S)
+- [ ] Confidence band rendered as a badge (none / caution / low-confidence / suppressed-by-default toggle). (S)
+- [ ] Dispute button and dialog for filing a correction. (S)
+
 ### Feedback
-- [ ] Build dispute capture for scores and findings. (S)
+- [ ] Build dispute capture for scores and findings (backend; UI is covered in Minimal UI). (S)
+
+### Suggested week-by-week ordering
+
+1. **Week 1:** LLM client + secrets + migrations + Foundation tables + object storage + queue.
+2. **Week 2:** Markdown/text parsing + chunking + stable chunk hashes + OpenSearch keyword index.
+3. **Week 3:** PDF + OpenAPI parsing + OpenSearch vector index + embed caching.
+4. **Week 4:** Scoring service skeleton (prompt → LLM call → parse → persist) with citations enforced.
+5. **Week 5:** Confidence components and UI policy bands.
+6. **Week 6:** Minimal scoring UI + dispute capture + vector scaling benchmark.
+7. **Week 7 (buffer):** End-of-phase demo dry run; absorbs prompt-iteration overruns.
+
+The Prompt Engineering Track runs alongside weeks 3–6.
 
 ---
 
